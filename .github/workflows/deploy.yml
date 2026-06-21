@@ -1,0 +1,26 @@
+name: Deploy to Render
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    name: Trigger Render Deploy
+    runs-on: ubuntu-latest
+    needs: []  # Add CI job name here once both workflows are in sync
+
+    steps:
+      - name: Trigger Render Deploy Hook (API)
+        run: |
+          curl -fsSL -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}" \
+            -H "Content-Type: application/json"
+
+      - name: Trigger Render Deploy Hook (Worker)
+        if: ${{ secrets.RENDER_WORKER_DEPLOY_HOOK_URL != '' }}
+        run: |
+          curl -fsSL -X POST "${{ secrets.RENDER_WORKER_DEPLOY_HOOK_URL }}" \
+            -H "Content-Type: application/json"
+
+      - name: Notify deployment
+        run: echo "Deployment triggered for commit ${{ github.sha }}"
